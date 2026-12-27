@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.659, 0.412, 0.227, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.8
+radial_segments = 10
+rings = 1
+material = SubResource("StandardMaterial3D_0")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.965, 0.835, 0.604, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.83
+radial_segments = 10
+rings = 1
+material = SubResource("StandardMaterial3D_2")
+
+[node name="LogItem" type="Node3D"]
+
+[node name="Bark" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Ends" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_3")

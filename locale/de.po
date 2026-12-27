@@ -3,5 +3,11 @@ msgstr ""
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-msgid "TEST_HELLO"
-msgstr "Es läuft! Tipp mich an."
+msgid "RESOURCE_WOOD"
+msgstr "Holz"
+
+msgid "BACKPACK_FULL"
+msgstr "Voll!"
+
+msgid "TEST_DROP_PAD"
+msgstr "Ablage (Test)"

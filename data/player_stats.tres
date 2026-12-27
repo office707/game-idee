@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+move_speed = 5.2
+acceleration = 32.0
+deceleration = 40.0
+turn_speed = 14.0
+capacity = 10
+harvest_range = 1.7
+pickup_range = 3.0
+swing_seconds = 0.42
+stack_stiffness = 420.0
+stack_damping = 15.0
+stack_drag = 2.6
+stack_max_offset = 0.13

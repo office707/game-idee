@@ -1,0 +1,185 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tree.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.541, 0.333, 0.188, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.34
+bottom_radius = 0.42
+height = 0.35
+radial_segments = 14
+rings = 1
+material = SubResource("StandardMaterial3D_0")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.965, 0.835, 0.604, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.27
+bottom_radius = 0.27
+height = 0.03
+radial_segments = 14
+rings = 1
+material = SubResource("StandardMaterial3D_2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.604, 0.380, 0.216, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.24
+bottom_radius = 0.33
+height = 1.5
+radial_segments = 14
+rings = 1
+material = SubResource("StandardMaterial3D_4")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+albedo_color = Color(0.247, 0.639, 0.302, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+radius = 1.05
+height = 2.1
+radial_segments = 16
+rings = 8
+material = SubResource("StandardMaterial3D_6")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+albedo_color = Color(0.310, 0.725, 0.345, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_9"]
+radius = 0.82
+height = 1.64
+radial_segments = 16
+rings = 8
+material = SubResource("StandardMaterial3D_8")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10"]
+albedo_color = Color(0.420, 0.816, 0.416, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_11"]
+radius = 0.52
+height = 1.04
+radial_segments = 16
+rings = 8
+material = SubResource("StandardMaterial3D_10")
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_12"]
+radius = 0.42
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_13"]
+albedo_color = Color(0.953, 0.788, 0.545, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_14"]
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+material = SubResource("StandardMaterial3D_13")
+
+[sub_resource type="Curve" id="Curve_15"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16"]
+albedo_color = Color(1.000, 0.957, 0.863, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_17"]
+radius = 0.34
+height = 0.68
+radial_segments = 8
+rings = 4
+material = SubResource("StandardMaterial3D_16")
+
+[sub_resource type="Curve" id="Curve_18"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Tree" type="Node3D"]
+script = ExtResource("1")
+data = ExtResource("2")
+
+[node name="Stump" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.17, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("CylinderMesh_1")
+
+[node name="StumpTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Top" type="Node3D" parent="."]
+
+[node name="Trunk" type="MeshInstance3D" parent="Top"]
+position = Vector3(0, 1.0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Leaves1" type="MeshInstance3D" parent="Top"]
+position = Vector3(0, 2.25, 0)
+scale = Vector3(1, 0.85, 1)
+mesh = SubResource("SphereMesh_7")
+
+[node name="Leaves2" type="MeshInstance3D" parent="Top"]
+position = Vector3(0.12, 3.05, 0.05)
+scale = Vector3(1, 0.85, 1)
+mesh = SubResource("SphereMesh_9")
+
+[node name="Leaves3" type="MeshInstance3D" parent="Top"]
+position = Vector3(0, 3.72, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("CylinderShape3D_12")
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.9, 0)
+emitting = false
+one_shot = true
+explosiveness = 0.95
+amount = 7
+lifetime = 0.5
+mesh = SubResource("SphereMesh_14")
+scale_amount_curve = SubResource("Curve_15")
+cast_shadow = 0
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.5
+initial_velocity_max = 4.5
+gravity = Vector3(0, -14, 0)
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.2, 0)
+emitting = false
+one_shot = true
+explosiveness = 0.95
+amount = 14
+lifetime = 0.65
+mesh = SubResource("SphereMesh_17")
+scale_amount_curve = SubResource("Curve_18")
+cast_shadow = 0
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 0.1, 1.1)
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.4
+damping_min = 2.0
+damping_max = 3.0
+gravity = Vector3(0, 0.6, 0)
