@@ -12,7 +12,7 @@ extends Resource
 @export var capacity: int = 10
 @export var harvest_range: float = 1.7
 @export var pickup_range: float = 3.0
-@export var swing_seconds: float = 0.42
+@export var swing_seconds: float = 0.48
 
 @export_group("Stack feel")
 ## Higher means each item snaps back faster to the one below.

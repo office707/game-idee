@@ -11,6 +11,11 @@
 - Holz fliegt im Bogen auf den Stapel, der Stapel wackelt, Obergrenze 10
 - Überzähliges Holz bleibt liegen und lässt sich später holen
 
+## Aussehen (läuft gerade)
+- [x] Animierte Platzhalter-Figur mit Axt (KayKit, CC0)
+- [ ] Wald, Boden, Wasser und Wege
+- [ ] Licht, Farben, Stapel und Anzeige
+
 ## Bewusst anders oder offen
 - Die gelbe Ablage ist nur ein Testhilfsmittel, damit man den Stapel leeren kann. Der Händler ersetzt sie in Meilenstein 2.
 - Noch kein Aktionsknopf: Es gibt noch kein Werkzeug, das ihn braucht.

@@ -7,7 +7,7 @@ signal swing_started(duration: float)
 signal blocked
 
 ## Share of the swing after which the tool hits.
-const IMPACT_AT: float = 0.45
+const IMPACT_AT: float = 0.58
 const BLOCKED_REPEAT: float = 2.5
 
 var target: Harvestable
