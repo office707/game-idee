@@ -1,12 +1,10 @@
 class_name CoinFlow
 extends Node
-## Lets coins jump out somewhere and fly to the player, or from the player to a building site.
+## Lets coins fly from the money pile to the player, or from the player to a building site.
 
 signal coin_arrived
 
-const JUMP_SECONDS: float = 0.32
 const HOME_SECONDS: float = 0.3
-const GAP: float = 0.05
 
 @export var coin: ResourceType
 
@@ -24,13 +22,10 @@ func setup(items: ItemFlow, wallet: Wallet, player: Node3D) -> void:
 	_player = player
 
 
-func pay_out(amount: int, from: Vector3) -> void:
-	pending += amount
-	for i: int in amount:
-		var node: Node3D = _spin(_items.spawn(coin))
-		var angle: float = randf() * TAU
-		var spot: Vector3 = from + Vector3(cos(angle), 0.0, sin(angle)) * randf_range(0.4, 0.9)
-		_items.fly(node, from, func() -> Vector3: return spot, 1.0, JUMP_SECONDS, _fly_home.bind(node, spot), i * GAP)
+## Sends a coin node to the player. It can stand for several coins.
+func bring_home(node: Node3D, value: int) -> void:
+	pending += value
+	_items.fly(node, node.global_position, _chest, 1.0, HOME_SECONDS, _arrive.bind(node, value))
 
 
 ## Only the visible part, the caller has already taken the money.
@@ -39,14 +34,10 @@ func pay_in(target: Vector3) -> void:
 	_items.fly(node, _chest(), func() -> Vector3: return target, 0.9, 0.28, _items.release.bind(coin, node))
 
 
-func _fly_home(node: Node3D, from: Vector3) -> void:
-	_items.fly(node, from, _chest, 0.5, HOME_SECONDS, _arrive.bind(node))
-
-
-func _arrive(node: Node3D) -> void:
+func _arrive(node: Node3D, value: int) -> void:
 	_items.release(coin, node)
-	pending -= 1
-	_wallet.coins += 1
+	pending -= value
+	_wallet.coins += value
 	coin_arrived.emit()
 
 

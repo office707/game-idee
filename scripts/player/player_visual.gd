@@ -16,6 +16,12 @@ const UPPER_BODY: Array[String] = [
 const RUN_SPEED_SCALE: float = 1.25
 
 @export var tool_scene: PackedScene
+@export var hat: Mesh
+@export var hat_material: Material
+@export var hat_offset: Vector3 = Vector3(0.0, 0.84, -0.2)
+@export var hat_scale: float = 0.72
+## Tilted back, so the face stays visible from above.
+@export var hat_tilt_degrees: float = -24.0
 
 @onready var _model: Node3D = $Model
 @onready var _full_label: Label3D = $FullLabel
@@ -32,6 +38,16 @@ func _ready() -> void:
 	hand.bone_name = TOOL_BONE
 	skeleton.add_child(hand)
 	hand.add_child(tool_scene.instantiate())
+	var head: BoneAttachment3D = BoneAttachment3D.new()
+	head.bone_name = "head"
+	skeleton.add_child(head)
+	var hat_node: MeshInstance3D = MeshInstance3D.new()
+	hat_node.mesh = hat
+	hat_node.material_override = hat_material
+	hat_node.position = hat_offset
+	hat_node.scale = Vector3.ONE * hat_scale
+	hat_node.rotation_degrees.x = hat_tilt_degrees
+	head.add_child(hat_node)
 	_build_animation_tree(_model.find_child("AnimationPlayer"), skeleton)
 
 

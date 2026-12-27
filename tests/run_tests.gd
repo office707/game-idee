@@ -2,6 +2,9 @@ extends SceneTree
 ## Headless checks: plays the real scene through the same input actions as a person.
 
 var _failures: int = 0
+var _saved_coins: int
+var _saved_stock: int
+var _saved_stack: Array
 
 
 func _initialize() -> void:
@@ -10,11 +13,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	seed(1)
-	SaveGame.path = "user://test_save.json"
+	# Without an argument everything runs, tests/check.sh runs both parts side by side.
+	var parts: PackedStringArray = OS.get_cmdline_user_args()
+	SaveGame.path = "user://test_save_%d.json" % OS.get_process_id()
 	SaveGame.erase()
-	await _test_collecting()
-	await _test_economy()
-	await _test_saving()
+	if parts.is_empty() or parts.has("collecting"):
+		await _test_collecting()
+	if parts.is_empty() or parts.has("economy"):
+		await _test_economy()
+		await _test_saving()
 	SaveGame.erase()
 	# The audio thread runs in real time and needs a moment to let go of the last sounds.
 	OS.delay_msec(300)
@@ -64,16 +71,15 @@ func _test_collecting() -> void:
 
 	player.global_position = (world.get_node("Shop") as Node3D).global_position
 	await _seconds(3.5)
-	_check(backpack.count() == 0, "shop takes the whole stack")
-	_check(wallet.coins == 10, "merchant pays 1 coin per wood (%d)" % wallet.coins)
+	var shop: Shop = world.get_node("Shop")
+	_check(backpack.count() == 0 and shop.stock(tree.data.resource) == 10, "goods lie on the counter")
+	_check(wallet.coins == 0, "no money without customers")
 
 	await _seconds(tree.data.regrow_seconds)
 	_check(tree.can_harvest(), "tree grows back")
-	var nodes_before: int = items.get_child_count()
 	player.global_position = tree.global_position + Vector3(1.2, 0.0, 0.0)
 	await _seconds(3.0)
 	_check(backpack.count() >= 3, "regrown tree can be harvested")
-	_check(items.get_child_count() == nodes_before, "item nodes are reused")
 
 	Input.action_press("move_left")
 	await _seconds(8.0)
@@ -90,32 +96,74 @@ func _test_economy() -> void:
 	var items: ItemFlow = world.get_node("Items")
 	var wallet: Wallet = world.get_node("Wallet")
 	var customers: CustomerQueue = world.get_node("Customers")
-	var site: BuildSite = world.get_node("SmithySite")
+	var shop: Shop = world.get_node("Shop")
+	var pile: MoneyPile = world.get_node("MoneyPile")
 	var upgrades: Upgrades = world.get_node("Upgrades")
 	var panel: UpgradePanel = world.get_node("UI/UpgradePanel")
-	await _seconds(12.0)
-	var customer: Customer = customers.find_buyer(world.resource_types[0])
-	_check(customer != null, "a customer waits with an order")
-	if customer:
-		var wanted: int = customer.amount
-		for i: int in 10:
-			player.backpack.restore(world.resource_types[0], items.spawn(world.resource_types[0]))
-		customers.set_process(false)
-		player.global_position = (world.get_node("Shop") as Node3D).global_position
-		await _seconds(4.5)
-		var expected: int = wanted * customers.data.price + 10 - wanted
-		_check(wallet.coins == expected, "customer pays more: %d coins for 10 wood" % wallet.coins)
-		await _seconds(8.0)
-		_check(not is_instance_valid(customer), "served customer leaves")
+	var wood: ResourceType = world.resource_types[0]
+	var flower: ResourceType = world.resource_types[1]
+	var stall: BuildSite = world.get_node("StallSite")
+	var seller: BuildSite = world.get_node("SellerSite")
+	var flowers: BuildSite = world.get_node("FlowerSite")
+	var smithy: BuildSite = world.get_node("SmithySite")
+	_check(stall.is_open and not seller.is_open and not flowers.is_open and not smithy.is_open, "only the stall can be built at first")
 
-	wallet.coins = 40
-	player.global_position = site.global_position
+	await _seconds(12.0)
+	var customer: Customer = customers.current_buyer()
+	var bills: Array[int] = []
+	customers.paid.connect(func(amount: int, _from: Vector3) -> void: bills.append(amount))
+	_check(customer != null and customer.wanted == wood, "a customer waits and wants wood")
+	for i: int in 10:
+		player.backpack.restore(wood, items.spawn(wood))
+	player.global_position = shop.global_position
+	await _seconds(1.6)
+	player.global_position = Vector3(0.0, 0.0, 4.5)
+	await _seconds(1.0)
+	var left: int = shop.stock(wood)
 	await _seconds(3.0)
-	_check(not site.is_built and site.paid_coins == 40 and wallet.coins == 0, "part payment stays on the site")
-	wallet.coins = site.data.cost
-	await _seconds(3.5)
-	_check(site.is_built and wallet.coins == 40, "smithy is built, rest of the money stays")
+	_check(shop.stock(wood) == left and left > 0, "nobody serves while the player is away")
+	customers.set_process(false)
+	var wanted: int = customer.amount
+	player.global_position = shop.global_position
+	await _seconds(4.0)
+	_check(bills.size() > 0 and bills[0] == wanted * wood.price, "customer pays %d coins for %d wood" % [bills[0] if bills else 0, wanted])
+	var earned: int = 0
+	for bill: int in bills:
+		earned += bill
+	_check(pile.amount == earned, "all payments lie on the pile (%d)" % earned)
+	player.global_position = pile.global_position
+	await _seconds(1.5)
+	_check(pile.amount == 0 and wallet.coins == earned, "player picks up the money")
+	await _seconds(6.0)
+	_check(not is_instance_valid(customer), "served customer leaves")
+	var nodes_before: int = items.get_child_count()
+	for i: int in wanted:
+		items.release(wood, items.spawn(wood))
+	var again: Array[Node3D] = []
+	for i: int in wanted:
+		again.append(items.spawn(wood))
+	_check(items.get_child_count() == nodes_before, "sold item nodes are reused")
+	for node: Node3D in again:
+		items.release(wood, node)
+	pile.add(100, pile.global_position)
+	await _seconds(9.0)
+	_check(wallet.coins == earned + 100 and pile.amount == 0, "a big pile loses no coins (%d)" % wallet.coins)
+
+	wallet.coins = 5
+	player.global_position = stall.global_position
+	await _seconds(2.0)
+	_check(not stall.is_built and stall.paid_coins == 5 and wallet.coins == 0, "part payment stays on the field")
+	for site: BuildSite in [stall, seller, flowers, smithy]:
+		player.global_position = Vector3(0.0, 0.0, 4.5)
+		await _seconds(0.6)
+		_check(site.is_open, "field for %s appears" % site.data.id)
+		wallet.coins = site.data.cost - site.paid_coins + 40
+		player.global_position = site.global_position
+		await _seconds(4.0)
+		_check(site.is_built, "%s is built" % site.data.id)
+	_check(wallet.coins == 40, "rest of the money stays (%d)" % wallet.coins)
 	_check(panel.visible, "upgrade panel opens at the smithy")
+	_check(shop.staffed, "seller works")
 
 	var speed: UpgradeData = upgrades.available[0]
 	var capacity: UpgradeData = upgrades.available[1]
@@ -124,11 +172,30 @@ func _test_economy() -> void:
 	wallet.coins = 100
 	_check(upgrades.buy(capacity) and player.backpack.capacity() == int(capacity.values[0]), "capacity upgrade works")
 	_check((load("res://data/player_stats.tres") as PlayerStats).capacity == 10, "data files stay untouched")
-	player.global_position = Vector3(0.0, 0.0, 2.7)
-	await _seconds(0.6)
+
+	customers.set_process(true)
+	# The next customer may want either of the two goods.
+	for i: int in 8:
+		shop.restore(wood)
+		shop.restore(flower)
+	var bills_before: int = bills.size()
+	player.global_position = flowers.global_position + flowers.place
+	await _seconds(9.0)
 	_check(not panel.visible, "upgrade panel closes when leaving")
+	_check(player.backpack.contents().has(flower), "flowers can be picked")
+	await _seconds(6.0)
+	_check(bills.size() > bills_before, "seller serves without the player")
+
+	while player.backpack.take_top(func(_type: ResourceType) -> bool: return true):
+		pass
 	for i: int in 3:
-		player.backpack.restore(world.resource_types[0], items.spawn(world.resource_types[0]))
+		player.backpack.restore(wood, items.spawn(wood))
+	player.global_position = Vector3(0.0, 0.0, 4.5)
+	customers.set_process(false)
+	await _seconds(1.0)
+	_saved_coins = wallet.coins + pile.amount
+	_saved_stock = shop.stock(wood)
+	_saved_stack = player.backpack.contents()
 	world.save()
 	world.free()
 
@@ -137,14 +204,26 @@ func _test_saving() -> void:
 	var world: World = _open_world(false)
 	await _seconds(0.2)
 	var player: Player = world.get_node("Player")
-	_check((world.get_node("Wallet") as Wallet).coins == 70, "coins are loaded")
-	_check((world.get_node("SmithySite") as BuildSite).is_built, "building is loaded")
-	_check(player.backpack.count() == 3 and player.backpack.capacity() == 14, "stack and upgrades are loaded")
+	var shop: Shop = world.get_node("Shop")
+	_check((world.get_node("Wallet") as Wallet).coins == _saved_coins, "coins are loaded")
+	_check((world.get_node("SmithySite") as BuildSite).is_built and shop.staffed, "buildings and seller are loaded")
+	_check(shop.stock(world.resource_types[0]) == _saved_stock, "goods on the counter are loaded")
+	_check(_saved_stack.size() >= 3 and player.backpack.contents() == _saved_stack and player.backpack.capacity() == 14, "stack and upgrades are loaded")
 	world.free()
-	var file: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
-	file.store_string("{ broken")
-	file.close()
+	_write_save("{ broken")
 	_check(SaveGame.read().is_empty(), "broken save file is ignored")
+	_write_save('{"version": 1, "coins": 7, "buildings": {"smithy": {"paid": 100, "built": true}}}')
+	world = _open_world(false)
+	await _seconds(0.2)
+	_check((world.get_node("Wallet") as Wallet).coins == 7 and (world.get_node("Shop") as Shop).staffed, "save files of the first version still load")
+	_check((world.get_node("FlowerSite") as BuildSite).is_open, "old save files can go on building")
+	world.free()
+
+
+func _write_save(text: String) -> void:
+	var file: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _check_joystick(joystick: ThumbJoystick) -> void:

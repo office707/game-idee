@@ -1,5 +1,5 @@
 extends SceneTree
-## A simple bot plays from the start and prints when the smithy and the upgrades are reached.
+## A simple bot plays from the start and prints when buildings and upgrades are reached.
 ## Run: godot --headless --fixed-fps 60 --script res://tests/measure_pace.gd
 
 const LIMIT: float = 1500.0
@@ -20,31 +20,39 @@ func _run() -> void:
 	await process_frame
 	var player: Player = world.get_node("Player")
 	var wallet: Wallet = world.get_node("Wallet")
-	var site: BuildSite = world.get_node("SmithySite")
-	var shop: Node3D = world.get_node("Shop")
+	var sites: Array[BuildSite] = [world.get_node("StallSite"), world.get_node("SellerSite"), world.get_node("FlowerSite"), world.get_node("SmithySite")]
+	for each: BuildSite in sites:
+		each.raised.connect(func(done: BuildSite, _node: Node3D, _now: bool) -> void: print("%s nach %.0f s" % [done.data.id, _time]))
+	var shop: Shop = world.get_node("Shop")
+	var pile: MoneyPile = world.get_node("MoneyPile")
 	var upgrades: Upgrades = world.get_node("Upgrades")
-	var selling: bool = false
-	var reported: bool = false
+	var working: bool = false
 	while _time < LIMIT:
 		var backpack: Backpack = player.backpack
+		var next: BuildSite = null
+		for each: BuildSite in sites:
+			if next == null and not each.is_built:
+				next = each
+		var goods: int = 0
+		for type: ResourceType in world.resource_types:
+			goods += shop.stock(type)
 		if not backpack.has_space():
-			selling = true
-		elif backpack.count() == 0 and (world.get_node("Coins") as CoinFlow).pending == 0:
-			selling = false
-		var goal: Vector3 = player.global_position
-		if selling:
-			goal = shop.global_position
-		elif not site.is_built and wallet.coins >= site.data.cost - site.paid_coins:
-			goal = site.global_position
-		else:
-			goal = _nearest_tree(player.global_position)
-		_steer(player.global_position, goal, 0.4 if selling or goal == site.global_position else 1.3)
-		if site.is_built:
-			if not reported:
-				reported = true
-				print("Schmiede nach %.0f s" % _time)
+			working = true
+		elif backpack.count() == 0 and (goods == 0 or shop.staffed):
+			working = false
+		var goal: Vector3 = shop.global_position
+		var near: float = 0.4
+		if next and wallet.coins >= next.data.cost - next.paid_coins:
+			goal = next.global_position
+		elif pile.amount >= 6:
+			goal = pile.global_position
+		elif not working:
+			goal = _nearest_plant(player.global_position, shop, world.resource_types)
+			near = 1.3
+		_steer(player.global_position, goal, near)
+		if next == null:
 			for upgrade: UpgradeData in upgrades.available:
-				if not selling and upgrades.buy(upgrade):
+				if upgrades.buy(upgrade):
 					print("%s Stufe %d nach %.0f s" % [upgrade.id, upgrades.level(upgrade), _time])
 			if upgrades.available.all(upgrades.is_maxed):
 				break
@@ -55,14 +63,16 @@ func _run() -> void:
 	quit()
 
 
-func _nearest_tree(from: Vector3) -> Vector3:
+## Prefers the goods that are running out.
+func _nearest_plant(from: Vector3, shop: Shop, types: Array[ResourceType]) -> Vector3:
 	var best: Vector3 = from
-	var best_distance: float = INF
+	var best_score: float = INF
 	for node: Node in get_nodes_in_group(Harvestable.GROUP):
-		var tree: Harvestable = node as Harvestable
-		if tree.can_harvest() and tree.global_position.distance_to(from) < best_distance:
-			best = tree.global_position
-			best_distance = tree.global_position.distance_to(from)
+		var plant: Harvestable = node as Harvestable
+		var score: float = plant.global_position.distance_to(from) + shop.stock(plant.data.resource) * 0.8
+		if plant.can_harvest() and score < best_score:
+			best = plant.global_position
+			best_score = score
 	return best
 
 

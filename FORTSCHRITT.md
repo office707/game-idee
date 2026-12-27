@@ -6,19 +6,24 @@
 - [ ] Meilenstein 3: Werkzeug und Welt
 
 ## Was drin ist
-- Laufen mit Daumen-Joystick oder WASD, Bäume fällen, wackelnder Stapel, Bäume wachsen nach
-- Verkaufsstand mit Händler: 1 Münze pro Holz
-- Kunden stehen Schlange, zeigen ihren Wunsch in einer Sprechblase und zahlen 2 Münzen pro Holz
-- Bauplatz füllt sich beim Draufstehen, Teilbeträge bleiben erhalten, danach steht die Schmiede
+- Die Figur ist am Anfang allein, mit einem Holztisch: sammeln, Ware auf den Tisch legen, Kunden selbst bedienen
+- Kunden stehen Schlange, zeigen ihren Wunsch in einer Sprechblase und legen Münzen neben den Tisch, die man abholt
+- Nach und nach freischalten: Stand (20) → Verkäufer (50) → Blumenbeet (80) → Schmiede (100)
+- Der Stand bringt mehr Kunden, der Verkäufer bedient allein, Blumen bringen 4 statt 2 Münzen
 - Schmiede: Tempo oder Tragekraft verbessern, je 3 Stufen
+- Laufen mit Daumen-Joystick oder WASD, wackelnder Stapel, Pflanzen wachsen nach
 - Sounds, Vibration, Einstellungen mit „Neu anfangen“
-- Speichern alle 5 Sekunden und bei wichtigen Ereignissen, mit Versionsnummer
+- Speichern alle 5 Sekunden und bei wichtigen Ereignissen. Alte Spielstände laden weiter, Stand und Verkäufer gelten dann als gebaut.
 
 ## Aussehen
 - Zielrichtung: hell, bunt, voller Pflanzen, wie die Sammel-und-Verkauf-Werbung, aber alles eigenständig
+- Blätter an Bäumen und Hecken, Marktplatz, Laternen, Blumenfässer, Zaun, Zypressen, wärmeres Licht
+- Der Strohhut ist nur ein Platzhalter. Wie die Hauptfigur aussieht, ist noch offen.
 
 ## Bewusst anders oder offen
-- Die Schmiede kostet 100 statt 60 Münzen, weil die Kunden mehr zahlen.
+- Die Schmiede kostet 100 statt 60 Münzen und kommt als Letztes.
+- Es gibt keinen Händler mehr, der alles sofort kauft. Verkauft wird nur an Kunden.
+- Will der vorderste Kunde Blumen und es liegen keine da, warten alle dahinter.
 - Noch kein Aktionsknopf: Es gibt noch kein Werkzeug, das ihn braucht.
 - Kunden laufen durch die Figur hindurch, damit niemand im Weg steht.
 - Vibration geht im iPhone-Browser voraussichtlich nicht.
@@ -26,19 +31,19 @@
 
 ## Testliste
 1. Verstehst du ohne Erklärung, was du tun sollst?
-2. Wie lange brauchst du bis zur Schmiede? Ziel: 3 bis 5 Minuten.
-3. Fühlt sich das Verkaufen gut an (Tempo, Töne, Münzen)?
-4. Merkst du, dass Kunden mehr zahlen als der Händler?
-5. Ist die Wahl zwischen Tempo und Tragekraft interessant?
-6. Läuft es flüssig, auch mit großem Stapel und mehreren Kunden?
+2. Wie lange brauchst du bis zum Stand und bis zur Schmiede?
+3. Merkst du den Unterschied, wenn der Verkäufer da ist?
+4. Macht das Geld-Abholen Spaß oder nervt es?
+5. Ist klar, wann ein Kunde Holz und wann er Blumen will?
+6. Läuft es mit den neuen Bäumen noch flüssig?
 7. Ist der Fortschritt nach dem Schließen und Öffnen noch da?
-8. Willst du nach der Schmiede weiterspielen?
+8. Passt das Aussehen jetzt, und was fehlt noch am meisten?
 
 ## Werte zum Drehen
 - `data/player_stats.tres`: Tempo, Tragekraft, Reichweite, Schlagtempo, Wackeln
 - `data/tree.tres`: Schläge pro Baum, Holzmenge, Nachwachszeit
-- `data/wood.tres`: Preis beim Händler
-- `data/customers.tres`: Bestellgröße, Preis, Abstand zwischen Kunden
-- `data/smithy.tres`: Baukosten
+- `data/wood.tres`, `data/flower.tres`: Preis pro Stück
+- `data/customers.tres`: Bestellgröße, Abstand zwischen Kunden
+- `data/stall.tres`, `seller.tres`, `flower_bed.tres`, `smithy.tres`: Kosten, Reihenfolge und Wirkung
 - `data/upgrade_*.tres`: Stufen und Preise
 - Spieltempo messen: `godot --headless --fixed-fps 60 --script res://tests/measure_pace.gd`

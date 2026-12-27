@@ -7,7 +7,7 @@ const AUTOSAVE_SECONDS: float = 5.0
 @export var tree_scene: PackedScene
 @export var tree_count: int = 24
 @export var island_radius: float = 13.0
-@export var tree_spacing: float = 2.9
+@export var tree_spacing: float = 2.75
 @export var layout_seed: int = 7
 ## Middle line of the cobbled path, as x and z.
 @export var path: PackedVector2Array
@@ -22,9 +22,10 @@ const AUTOSAVE_SECONDS: float = 5.0
 @onready var _upgrades: Upgrades = $Upgrades
 @onready var _feedback: Feedback = $Feedback
 @onready var _shop: Shop = $Shop
-@onready var _merchant: Villager = $Shop/Merchant
+@onready var _pile: MoneyPile = $MoneyPile
+@onready var _table: Node3D = $Shop/Table
 @onready var _customers: CustomerQueue = $Customers
-@onready var _sites: Array[BuildSite] = [$SmithySite]
+@onready var _sites: Array[BuildSite] = [$StallSite, $SellerSite, $FlowerSite, $SmithySite]
 @onready var _ground: MeshInstance3D = $Ground
 @onready var _decor: GardenDecor = $Decor
 @onready var _hud: Hud = $UI/Hud
@@ -38,8 +39,9 @@ var _restarting: bool = false
 func _ready() -> void:
 	_items.setup(_player, _player.backpack, _player.stats.pickup_range)
 	_coins.setup(_items, _wallet, _player)
-	_customers.setup(_items, _coins, _route_in(), _route_out())
-	_shop.setup(_player.backpack, _items, _coins, _customers)
+	_pile.setup(_items, _coins, _player)
+	_customers.setup(_items, _route_in(), _route_out())
+	_shop.setup(_player.backpack, _items, _customers, resource_types)
 	_upgrades.setup(_player.stats, _wallet)
 	_upgrade_panel.setup(_upgrades, _wallet)
 	for site: BuildSite in _sites:
@@ -50,6 +52,7 @@ func _ready() -> void:
 	_build_border()
 	_build_garden()
 	_load()
+	_open_sites(false)
 	_hud.show_stack(_player.backpack.count(), _player.backpack.capacity())
 	_hud.show_coins(_wallet.coins)
 
@@ -72,6 +75,9 @@ func save() -> void:
 	var stack: Array[String] = []
 	for type: ResourceType in _player.backpack.contents():
 		stack.append(String(type.id))
+	var stock: Dictionary = {}
+	for type: ResourceType in resource_types:
+		stock[String(type.id)] = _shop.stock(type)
 	var buildings: Dictionary = {}
 	for site: BuildSite in _sites:
 		buildings[String(site.data.id)] = {"paid": site.paid_coins, "built": site.is_built}
@@ -79,7 +85,8 @@ func save() -> void:
 	for id: StringName in _upgrades.levels:
 		levels[String(id)] = _upgrades.levels[id]
 	SaveGame.write({
-		"coins": _wallet.coins + _coins.pending,
+		"coins": _wallet.coins + _coins.pending + _pile.amount,
+		"stock": stock,
 		"stack": stack,
 		"buildings": buildings,
 		"upgrades": levels,
@@ -100,6 +107,10 @@ func _load() -> void:
 	for site: BuildSite in _sites:
 		var saved: Dictionary = buildings.get(String(site.data.id), {})
 		site.restore(int(saved.get("paid", 0)), bool(saved.get("built", false)))
+	var stock: Dictionary = data.get("stock", {})
+	for type: ResourceType in resource_types:
+		for i: int in int(stock.get(String(type.id), 0)):
+			_shop.restore(type)
 	for id: String in data.get("stack", []):
 		for type: ResourceType in resource_types:
 			if type.id == StringName(id) and _player.backpack.has_space():
@@ -119,7 +130,7 @@ func _connect_ui() -> void:
 	_upgrades.changed.connect(_player.backpack.refresh)
 	_upgrades.bought.connect(func(_upgrade: UpgradeData) -> void: save())
 	for site: BuildSite in _sites:
-		site.built.connect(func(_data: BuildingData) -> void: save())
+		site.raised.connect(_on_raised)
 		site.visited.connect(func(_data: BuildingData, inside: bool) -> void: _upgrade_panel.set_open(inside))
 	_hud.settings_pressed.connect(func() -> void: _settings.open(_feedback.sound_on, _feedback.vibration_on))
 	_settings.changed.connect(_on_settings_changed)
@@ -129,14 +140,15 @@ func _connect_ui() -> void:
 func _connect_feedback() -> void:
 	_items.picked_up.connect(func() -> void: _feedback.play(&"pickup", 1.0 + _player.backpack.count() * 0.03))
 	_player.harvester.blocked.connect(func() -> void: _feedback.play(&"full"))
-	_shop.sold.connect(_on_sold)
+	_shop.stocked.connect(func(number: int) -> void: _feedback.play(&"sell", minf(1.0 + number * 0.05, 2.2)))
+	_shop.handed_over.connect(func() -> void: _feedback.play(&"pickup", 1.3))
 	_coins.coin_arrived.connect(func() -> void: _feedback.play(&"coin", randf_range(0.95, 1.1)))
-	_customers.customer_served.connect(func() -> void: _feedback.play(&"happy"))
+	_customers.paid.connect(func(_amount: int, _from: Vector3) -> void: _feedback.play(&"happy"))
+	_customers.paid.connect(_pile.add)
 	_upgrade_panel.refused.connect(func() -> void: _feedback.play(&"full"))
 	_upgrades.bought.connect(func(_upgrade: UpgradeData) -> void: _celebrate(&"upgrade"))
 	for site: BuildSite in _sites:
 		site.paid.connect(func(left: int) -> void: _feedback.play(&"pay", 1.8 - 0.8 * left / site.data.cost))
-		site.built.connect(func(_data: BuildingData) -> void: _celebrate(&"build"))
 
 
 func _celebrate(sound: StringName) -> void:
@@ -144,13 +156,43 @@ func _celebrate(sound: StringName) -> void:
 	_feedback.vibrate(60)
 
 
-func _on_sold(number: int) -> void:
-	_feedback.play(&"sell", minf(1.0 + number * 0.05, 2.2))
-	if number == 1:
-		_merchant.cheer()
+## Applies what a building changes, both when built and when loaded.
+func _on_raised(site: BuildSite, building: Node3D, just_now: bool) -> void:
+	var data: BuildingData = site.data
+	_customers.speed_up(data.customer_factor)
+	if data.new_ware:
+		_customers.add_ware(data.new_ware)
+	if data.staffs_shop:
+		_shop.staffed = true
+	if data.id == &"stall":
+		_table.hide()
+	for node: Node in building.find_children("*", "Harvestable", true, false):
+		_connect_harvestable(node as Harvestable)
+	if just_now:
+		_celebrate(&"build")
+		_open_sites(true)
+		save()
 
 
-func _on_struck(felled: bool) -> void:
+## Shows every field whose required building stands.
+func _open_sites(animated: bool) -> void:
+	for site: BuildSite in _sites:
+		var ready: bool = site.data.requires.is_empty()
+		for other: BuildSite in _sites:
+			ready = ready or (other.is_built and other.data.id == site.data.requires)
+		if ready or site.is_built:
+			site.open(animated)
+
+
+func _connect_harvestable(harvestable: Harvestable) -> void:
+	harvestable.harvested.connect(_items.drop)
+	harvestable.struck.connect(_on_struck.bind(harvestable.data.hits > 1))
+
+
+func _on_struck(felled: bool, heavy: bool) -> void:
+	if not heavy:
+		_feedback.play(&"pickup", randf_range(0.8, 0.95))
+		return
 	_feedback.play(&"chop", randf_range(0.92, 1.08))
 	_feedback.vibrate(12)
 	if felled:
@@ -168,6 +210,7 @@ func _build_garden() -> void:
 	var material: ShaderMaterial = _ground.material_override
 	material.set_shader_parameter(&"path", path)
 	material.set_shader_parameter(&"path_points", path.size())
+	material.set_shader_parameter(&"plaza", Vector3(_shop.position.x + 0.6, _shop.position.z - 0.9, 3.9))
 	var reserved: Array[Vector3] = [
 		Vector3(_player.position.x, _player.position.z + 1.6, 2.4),
 		Vector3(_shop.position.x, _shop.position.z - 1.0, 2.7),
@@ -175,8 +218,13 @@ func _build_garden() -> void:
 	for i: int in _customers.places:
 		var place: Vector3 = _customers.position + _customers.spacing * i
 		reserved.append(Vector3(place.x, place.z, 0.8))
+	reserved.append(Vector3(_pile.position.x, _pile.position.z, 1.2))
 	for site: BuildSite in _sites:
-		reserved.append(Vector3(site.position.x, site.position.z - 1.0, 2.7))
+		# Also in front of the field, where a tree would hide it from the camera.
+		reserved.append(Vector3(site.position.x, site.position.z + 0.9, 2.3))
+		var middle: Vector3 = site.position + site.place
+		reserved.append(Vector3(middle.x, middle.z, site.keep_free))
+	reserved.append_array(_decor.line_path(path, reserved))
 	reserved.append_array(_place_trees(reserved))
 	_decor.build(island_radius, reserved, _path_distance, layout_seed)
 
@@ -203,8 +251,7 @@ func _place_trees(reserved: Array[Vector3]) -> Array[Vector3]:
 		tree.rotation.y = rng.randf() * TAU
 		tree.scale = Vector3.ONE * rng.randf_range(0.9, 1.15)
 		add_child(tree)
-		tree.harvested.connect(_items.drop)
-		tree.struck.connect(_on_struck)
+		_connect_harvestable(tree)
 	var taken: Array[Vector3] = []
 	for spot: Vector3 in spots:
 		taken.append(Vector3(spot.x, spot.z, 0.75))

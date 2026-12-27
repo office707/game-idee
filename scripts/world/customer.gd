@@ -82,6 +82,7 @@ func carried() -> Array[Node3D]:
 func show_order() -> void:
 	if _bubble.visible:
 		return
+	_icon.texture = wanted.icon
 	_count.text = str(amount)
 	_heart.hide()
 	_bubble.show()

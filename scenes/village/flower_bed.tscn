@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flower_bed.obj" id="1"]
+[ext_resource type="Material" path="res://assets/materials/painted.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/forest/flower_plant.tscn" id="3"]
+
+
+[node name="FlowerBed" type="Node3D"]
+
+[node name="Bed" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+material_override = ExtResource("2")
+
+[node name="Plant0" parent="." instance=ExtResource("3")]
+position = Vector3(-2, 0.08, -0.6)
+
+[node name="Plant1" parent="." instance=ExtResource("3")]
+position = Vector3(-1, 0.08, -0.6)
+
+[node name="Plant2" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0.08, -0.6)
+
+[node name="Plant3" parent="." instance=ExtResource("3")]
+position = Vector3(1, 0.08, -0.6)
+
+[node name="Plant4" parent="." instance=ExtResource("3")]
+position = Vector3(2, 0.08, -0.6)
+
+[node name="Plant5" parent="." instance=ExtResource("3")]
+position = Vector3(-2, 0.08, 0.6)
+
+[node name="Plant6" parent="." instance=ExtResource("3")]
+position = Vector3(-1, 0.08, 0.6)
+
+[node name="Plant7" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0.08, 0.6)
+
+[node name="Plant8" parent="." instance=ExtResource("3")]
+position = Vector3(1, 0.08, 0.6)
+
+[node name="Plant9" parent="." instance=ExtResource("3")]
+position = Vector3(2, 0.08, 0.6)

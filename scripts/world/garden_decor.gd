@@ -10,6 +10,12 @@ extends Node3D
 @export var flowers: Array[Mesh] = []
 ## Bushes and rocks the player cannot walk through.
 @export var solids: Array[Mesh] = []
+## Tall trees in the back, behind the hedge.
+@export var backdrop: Mesh
+@export var fence: Mesh
+@export var lamp: Mesh
+## Stand along the path between the lamps.
+@export var barrels: Array[Mesh] = []
 @export var hedge_radius: float = 12.95
 @export var solid_count: int = 22
 @export var flower_patches: int = 26
@@ -28,6 +34,7 @@ func build(radius: float, blocked: Array[Vector3], path_distance: Callable, layo
 	_path_distance = path_distance
 	_rng.seed = layout_seed
 	_build_hedge()
+	_build_backdrop()
 	_build_solids()
 	_build_flowers()
 	_build_grass()
@@ -42,6 +49,48 @@ func _build_hedge() -> void:
 		spots.append(Transform3D(Basis(Vector3.UP, PI / 2.0 - angle), at))
 		angle += STEP / hedge_radius
 	_scatter(hedge, plant_material, spots, true)
+
+
+func _build_backdrop() -> void:
+	var trees: Array[Transform3D] = []
+	for degrees: int in range(196, 350, 8):
+		var angle: float = deg_to_rad(degrees)
+		var at: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * 13.75
+		trees.append(_random_transform(at, 0.85, 1.15))
+	_scatter(backdrop, plant_material, trees, true)
+	var fences: Array[Transform3D] = []
+	for degrees: float in [24.0, 31.0, 38.0, 45.0, 52.0, 59.0, 66.0, 73.0, 80.0, 87.0, 94.0, 101.0, 108.0, 115.0, 122.0, 129.0, 136.0, 143.0]:
+		var angle: float = deg_to_rad(degrees)
+		fences.append(Transform3D(Basis(Vector3.UP, PI / 2.0 - angle), Vector3(cos(angle), 0.0, sin(angle)) * 13.1))
+	_scatter(fence, plant_material, fences, true)
+
+
+## Places lamps and flower barrels along the edge of the path and blocks these spots.
+func line_path(path: PackedVector2Array, skip: Array[Vector3]) -> Array[Vector3]:
+	var taken: Array[Vector3] = []
+	var lamps: Array[Transform3D] = []
+	var groups: Array = []
+	for mesh: Mesh in barrels:
+		groups.append([] as Array[Transform3D])
+	var index: int = 0
+	for i: int in path.size() - 1:
+		var along: Vector2 = path[i + 1] - path[i]
+		var side: Vector2 = along.normalized().orthogonal() * 1.2
+		for t: float in [0.3, 0.75]:
+			var spot: Vector2 = path[i] + along * t + (side if index % 2 == 0 else -side)
+			index += 1
+			if spot.length() > 12.2 or skip.any(func(b: Vector3) -> bool: return spot.distance_to(Vector2(b.x, b.y)) < b.z + 0.3):
+				continue
+			taken.append(Vector3(spot.x, spot.y, 0.5))
+			var at: Transform3D = Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.0, spot.y))
+			if index % 2 == 0:
+				lamps.append(at)
+			else:
+				groups[index % barrels.size()].append(at)
+	_scatter(lamp, plant_material, lamps, true)
+	for i: int in barrels.size():
+		_scatter(barrels[i], plant_material, groups[i], true)
+	return taken
 
 
 func _build_solids() -> void:

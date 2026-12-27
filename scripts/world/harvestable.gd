@@ -83,7 +83,7 @@ func _fall(direction: Vector2) -> void:
 	set_process(false)
 	_fall_direction = direction
 	var tween: Tween = create_tween()
-	tween.tween_method(_lean_falling, _lean.dot(direction), 1.5, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_method(_lean_falling, _lean.dot(direction), 1.5, data.fall_seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_puff)
 	tween.tween_method(_lean_falling, 1.5, 1.38, 0.08).set_ease(Tween.EASE_OUT)
 	tween.tween_method(_lean_falling, 1.38, 1.5, 0.08).set_ease(Tween.EASE_IN)

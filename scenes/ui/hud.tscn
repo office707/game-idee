@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/coin.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/wood.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/capacity.svg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear.svg" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0"]

@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Reads and writes the save file. Raise VERSION and extend _upgrade() when the format changes.
 
-const VERSION: int = 1
+const VERSION: int = 2
 
 static var path: String = "user://save.json"
 
@@ -33,6 +33,13 @@ static func erase() -> void:
 
 
 static func _upgrade(data: Dictionary) -> Dictionary:
-	if int(data.get("version", 0)) != VERSION:
+	var version: int = int(data.get("version", 0))
+	if version < 1 or version > VERSION:
 		return {}
+	if version == 1:
+		# The stall and the merchant used to be there from the start.
+		var buildings: Dictionary = data.get("buildings", {})
+		for id: String in ["stall", "seller"]:
+			buildings[id] = {"paid": 0, "built": true}
+		data["buildings"] = buildings
 	return data

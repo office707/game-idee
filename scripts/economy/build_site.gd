@@ -1,10 +1,11 @@
 class_name BuildSite
 extends Node3D
 ## Fills with coins while the player stands on it, then the building pops up.
-## Afterwards the field is where the building is used.
+## The field then disappears, unless the building is used from there.
 
 signal paid(price_left: int)
-signal built(data: BuildingData)
+## The building stands, either just now or loaded from a saved game.
+signal raised(site: BuildSite, building: Node3D, just_now: bool)
 ## The player entered or left the field of the finished building.
 signal visited(data: BuildingData, inside: bool)
 
@@ -14,15 +15,22 @@ const FASTEST: float = 45.0
 
 @export var data: BuildingData
 @export var half_size: float = 1.35
+## Where the building goes, seen from the field.
+@export var place: Vector3 = Vector3(0.0, 0.0, -2.45)
+## No trees or bushes this close to the building.
+@export var keep_free: float = 1.9
 
 @onready var _place: Node3D = $Place
-@onready var _fill: Node3D = $Fill
-@onready var _price: Label3D = $Price
-@onready var _coin_icon: Node3D = $CoinIcon
-@onready var _name: Label3D = $Name
+@onready var _field: Node3D = $Field
+@onready var _arrow: Node3D = $Arrow
+@onready var _fill: Node3D = $Field/Fill
+@onready var _price: Label3D = $Field/Price
+@onready var _coin_icon: Node3D = $Field/CoinIcon
+@onready var _name: Label3D = $Field/Name
 
 var paid_coins: int = 0
 var is_built: bool = false
+var is_open: bool = false
 
 var _player: Node3D
 var _wallet: Wallet
@@ -37,7 +45,22 @@ func setup(player: Node3D, wallet: Wallet, coins: CoinFlow) -> void:
 	_wallet = wallet
 	_coins = coins
 	_name.text = data.name_key
+	_place.position = place
+	_field.hide()
+	_arrow.hide()
 	_show_progress()
+
+
+## Shows the field, so that coins can be put in.
+func open(animated: bool) -> void:
+	if is_open:
+		return
+	is_open = true
+	_field.visible = not is_built or data.opens_upgrades
+	if animated:
+		_field.scale = Vector3.ONE * 0.05
+		var tween: Tween = create_tween()
+		tween.tween_property(_field, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func restore(paid_before: int, was_built: bool) -> void:
@@ -49,10 +72,14 @@ func restore(paid_before: int, was_built: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_open:
+		return
+	_arrow.visible = not is_built and _wallet.coins >= data.cost - paid_coins
+	_arrow.position.y = 2.1 + sin(Time.get_ticks_msec() * 0.006) * 0.25
 	var offset: Vector3 = _player.global_position - global_position
 	var inside: bool = absf(offset.x) < half_size and absf(offset.z) < half_size
 	if is_built:
-		if inside != _inside:
+		if data.opens_upgrades and inside != _inside:
 			_inside = inside
 			visited.emit(data, inside)
 		return
@@ -88,10 +115,12 @@ func _raise(animated: bool) -> void:
 	_fill.hide()
 	_price.hide()
 	_coin_icon.hide()
+	_arrow.hide()
+	_field.visible = data.opens_upgrades
 	var building: Node3D = data.scene.instantiate() as Node3D
 	_place.add_child(building)
 	if animated:
 		building.scale = Vector3(0.05, 0.05, 0.05)
 		var tween: Tween = create_tween()
 		tween.tween_property(building, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		built.emit(data)
+	raised.emit(self, building, animated)

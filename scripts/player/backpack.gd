@@ -89,11 +89,14 @@ func contents() -> Array[ResourceType]:
 	return types
 
 
-## Removes and returns the topmost item, or null.
-func take_top() -> StackItem:
-	if _items.is_empty():
+## Removes and returns the topmost item that passes the check, or null.
+func take_top(accepts: Callable) -> StackItem:
+	var index: int = _items.size() - 1
+	while index >= 0 and not accepts.call(_items[index].type):
+		index -= 1
+	if index < 0:
 		return null
-	var item: StackItem = _items.pop_back()
+	var item: StackItem = _items.pop_at(index)
 	item.node.scale = Vector3.ONE
 	changed.emit(count(), _stats.capacity)
 	return item

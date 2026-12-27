@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/world/customer_data.gd" id="1"]
 [ext_resource type="Resource" path="res://data/wood.tres" id="2"]
 
+[ext_resource type="Script" path="res://scripts/resources/resource_type.gd" id="3"]
+
 [resource]
 script = ExtResource("1")
-wanted = ExtResource("2")
+wares = Array[ExtResource("3")]([ExtResource("2")])
 smallest_order = 2
-largest_order = 5
-price = 2
-first_after = 3.0
-seconds_between = 14.0
+largest_order = 4
+first_after = 2.0
+seconds_between = 11.0
 walk_speed = 2.6

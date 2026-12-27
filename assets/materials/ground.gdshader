@@ -5,9 +5,11 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 uniform vec2 path[6];
 uniform int path_points = 0;
 uniform float path_width = 0.85;
+// Paved round square: x, z, radius
+uniform vec3 plaza = vec3(0.0);
 uniform float shore_radius = 12.9;
-uniform vec3 grass_dark : source_color = vec3(0.42, 0.72, 0.26);
-uniform vec3 grass_light : source_color = vec3(0.62, 0.86, 0.36);
+uniform vec3 grass_dark : source_color = vec3(0.44, 0.62, 0.25);
+uniform vec3 grass_light : source_color = vec3(0.62, 0.77, 0.34);
 uniform vec3 sand : source_color = vec3(0.96, 0.86, 0.62);
 uniform vec3 stone_a : source_color = vec3(0.93, 0.82, 0.68);
 uniform vec3 stone_b : source_color = vec3(0.86, 0.68, 0.56);
@@ -68,7 +70,8 @@ void fragment() {
 	float rough = noise(spot * 1.6);
 	float patches = noise(spot * 0.45 + 7.0) * 0.65 + rough * 0.35;
 	vec3 color = mix(grass_dark, grass_light, smoothstep(0.25, 0.75, patches));
-	float d = path_distance(spot) + (rough - 0.5) * 0.35;
+	color *= 0.94 + 0.12 * noise(spot * 9.0);
+	float d = min(path_distance(spot), distance(spot, plaza.xy) - plaza.z + path_width) + (rough - 0.5) * 0.35;
 	if (d < path_width + 0.15) {
 		vec3 way = cobbles(spot * 2.1);
 		color = mix(way, color * 0.86, smoothstep(path_width - 0.04, path_width + 0.04, d));

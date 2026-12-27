@@ -6,6 +6,9 @@ msgstr ""
 msgid "RESOURCE_WOOD"
 msgstr "Holz"
 
+msgid "RESOURCE_FLOWER"
+msgstr "Blumen"
+
 msgid "COINS"
 msgstr "Münzen"
 
@@ -14,6 +17,15 @@ msgstr "Voll!"
 
 msgid "SHOP_SELL"
 msgstr "VERKAUFEN"
+
+msgid "BUILDING_STALL"
+msgstr "STAND"
+
+msgid "BUILDING_SELLER"
+msgstr "VERKÄUFER"
+
+msgid "BUILDING_FLOWERS"
+msgstr "BLUMEN"
 
 msgid "BUILDING_SMITHY"
 msgstr "SCHMIEDE"

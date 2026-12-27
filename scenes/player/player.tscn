@@ -6,7 +6,9 @@
 [ext_resource type="Script" path="res://scripts/player/backpack.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/player/harvester.gd" id="5"]
 [ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/axe.glb" id="6"]
-[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/player.glb" id="7"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/straw_hat.obj" id="7"]
+[ext_resource type="Material" path="res://assets/materials/painted.tres" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/player.glb" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0"]
 radius = 0.34
@@ -27,8 +29,10 @@ script = ExtResource("5")
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("3")
 tool_scene = ExtResource("6")
+hat = ExtResource("7")
+hat_material = ExtResource("8")
 
-[node name="Model" parent="Visual" instance=ExtResource("7")]
+[node name="Model" parent="Visual" instance=ExtResource("9")]
 scale = Vector3(0.85, 0.85, 0.85)
 
 [node name="Backpack" type="Node3D" parent="Visual"]

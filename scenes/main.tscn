@@ -4,62 +4,74 @@
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/forest/tree.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/resources/resource_type.gd" id="4"]
-[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="5"]
-[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="6"]
-[ext_resource type="Script" path="res://scripts/world/garden_decor.gd" id="7"]
-[ext_resource type="Material" path="res://assets/materials/painted.tres" id="8"]
-[ext_resource type="Material" path="res://assets/materials/painted_grass.tres" id="9"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/hedge.obj" id="10"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/grass.obj" id="11"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_red.obj" id="12"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_yellow.obj" id="13"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_white.obj" id="14"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_pink.obj" id="15"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_blue.obj" id="16"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/bush.obj" id="17"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_purple.obj" id="18"]
-[ext_resource type="ArrayMesh" path="res://assets/models/garden/rock.obj" id="19"]
-[ext_resource type="Script" path="res://scripts/world/item_flow.gd" id="20"]
-[ext_resource type="Script" path="res://scripts/economy/wallet.gd" id="21"]
-[ext_resource type="Script" path="res://scripts/economy/coin_flow.gd" id="22"]
-[ext_resource type="Resource" path="res://data/coin.tres" id="23"]
-[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="24"]
-[ext_resource type="Script" path="res://scripts/economy/upgrades.gd" id="25"]
-[ext_resource type="Resource" path="res://data/upgrade_speed.tres" id="26"]
-[ext_resource type="Resource" path="res://data/upgrade_capacity.tres" id="27"]
-[ext_resource type="Script" path="res://scripts/world/feedback.gd" id="28"]
-[ext_resource type="AudioStream" path="res://assets/sounds/chop.wav" id="29"]
-[ext_resource type="AudioStream" path="res://assets/sounds/fall.wav" id="30"]
-[ext_resource type="AudioStream" path="res://assets/sounds/pickup.wav" id="31"]
-[ext_resource type="AudioStream" path="res://assets/sounds/sell.wav" id="32"]
-[ext_resource type="AudioStream" path="res://assets/sounds/coin.wav" id="33"]
-[ext_resource type="AudioStream" path="res://assets/sounds/pay.wav" id="34"]
-[ext_resource type="AudioStream" path="res://assets/sounds/full.wav" id="35"]
-[ext_resource type="AudioStream" path="res://assets/sounds/build.wav" id="36"]
-[ext_resource type="AudioStream" path="res://assets/sounds/upgrade.wav" id="37"]
-[ext_resource type="AudioStream" path="res://assets/sounds/happy.wav" id="38"]
-[ext_resource type="AudioStream" path="res://assets/sounds/tap.wav" id="39"]
-[ext_resource type="PackedScene" path="res://scenes/village/shop.tscn" id="40"]
-[ext_resource type="PackedScene" path="res://scenes/village/build_site.tscn" id="41"]
-[ext_resource type="Script" path="res://scripts/world/customer_queue.gd" id="42"]
-[ext_resource type="Resource" path="res://data/customers.tres" id="43"]
-[ext_resource type="PackedScene" path="res://scenes/village/customer.tscn" id="44"]
-[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_a.glb" id="45"]
-[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_b.glb" id="46"]
-[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_d.glb" id="47"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="48"]
-[ext_resource type="Script" path="res://scripts/player/follow_camera.gd" id="49"]
-[ext_resource type="Script" path="res://scripts/ui/thumb_joystick.gd" id="50"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="51"]
-[ext_resource type="PackedScene" path="res://scenes/ui/upgrade_panel.tscn" id="52"]
-[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="53"]
+[ext_resource type="Resource" path="res://data/flower.tres" id="5"]
+[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="6"]
+[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="7"]
+[ext_resource type="Script" path="res://scripts/world/garden_decor.gd" id="8"]
+[ext_resource type="Material" path="res://assets/materials/painted.tres" id="9"]
+[ext_resource type="Material" path="res://assets/materials/painted_grass.tres" id="10"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/cypress.obj" id="11"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/fence.obj" id="12"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/lamp.obj" id="13"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/barrel_pink.obj" id="14"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/barrel_yellow.obj" id="15"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/barrel_red.obj" id="16"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/hedge.obj" id="17"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/grass.obj" id="18"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_red.obj" id="19"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_yellow.obj" id="20"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_white.obj" id="21"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_pink.obj" id="22"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_blue.obj" id="23"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/bush.obj" id="24"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_purple.obj" id="25"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/rock.obj" id="26"]
+[ext_resource type="Script" path="res://scripts/world/item_flow.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/economy/wallet.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/economy/coin_flow.gd" id="29"]
+[ext_resource type="Resource" path="res://data/coin.tres" id="30"]
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="31"]
+[ext_resource type="Script" path="res://scripts/economy/upgrades.gd" id="32"]
+[ext_resource type="Resource" path="res://data/upgrade_speed.tres" id="33"]
+[ext_resource type="Resource" path="res://data/upgrade_capacity.tres" id="34"]
+[ext_resource type="Script" path="res://scripts/world/feedback.gd" id="35"]
+[ext_resource type="AudioStream" path="res://assets/sounds/chop.wav" id="36"]
+[ext_resource type="AudioStream" path="res://assets/sounds/fall.wav" id="37"]
+[ext_resource type="AudioStream" path="res://assets/sounds/pickup.wav" id="38"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sell.wav" id="39"]
+[ext_resource type="AudioStream" path="res://assets/sounds/coin.wav" id="40"]
+[ext_resource type="AudioStream" path="res://assets/sounds/pay.wav" id="41"]
+[ext_resource type="AudioStream" path="res://assets/sounds/full.wav" id="42"]
+[ext_resource type="AudioStream" path="res://assets/sounds/build.wav" id="43"]
+[ext_resource type="AudioStream" path="res://assets/sounds/upgrade.wav" id="44"]
+[ext_resource type="AudioStream" path="res://assets/sounds/happy.wav" id="45"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tap.wav" id="46"]
+[ext_resource type="PackedScene" path="res://scenes/village/shop.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://scenes/village/build_site.tscn" id="48"]
+[ext_resource type="Script" path="res://scripts/economy/money_pile.gd" id="49"]
+[ext_resource type="Resource" path="res://data/stall.tres" id="50"]
+[ext_resource type="Resource" path="res://data/seller.tres" id="51"]
+[ext_resource type="Resource" path="res://data/flower_bed.tres" id="52"]
+[ext_resource type="Resource" path="res://data/smithy.tres" id="53"]
+[ext_resource type="Script" path="res://scripts/world/customer_queue.gd" id="54"]
+[ext_resource type="Resource" path="res://data/customers.tres" id="55"]
+[ext_resource type="PackedScene" path="res://scenes/village/customer.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_b.glb" id="57"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_d.glb" id="58"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/villager_c.glb" id="59"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="60"]
+[ext_resource type="Script" path="res://scripts/player/follow_camera.gd" id="61"]
+[ext_resource type="Script" path="res://scripts/ui/thumb_joystick.gd" id="62"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="63"]
+[ext_resource type="PackedScene" path="res://scenes/ui/upgrade_panel.tscn" id="64"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="65"]
 
 [sub_resource type="Environment" id="Environment_0"]
 background_mode = 1
 background_color = Color(0.16, 0.62, 0.84, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.86, 0.88, 1, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.82, 0.84, 1, 1)
+ambient_light_energy = 0.48
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
 top_radius = 14.6
@@ -69,31 +81,31 @@ radial_segments = 72
 rings = 1
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
-shader = ExtResource("5")
+shader = ExtResource("6")
 shader_parameter__shore_radius = 13.6
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3"]
 size = Vector2(90, 90)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
-shader = ExtResource("6")
+shader = ExtResource("7")
 shader_parameter__shore_radius = 14.72
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 tree_scene = ExtResource("3")
 path = PackedVector2Array(-13.5, 5.5, -7, 4.2, -2.6, 1.6, 2.4, 1.4, 6.5, 4.2, 13.5, 3)
-resource_types = Array[ExtResource("4")]([ExtResource("1")])
+resource_types = Array[ExtResource("4")]([ExtResource("1"), ExtResource("5")])
 
 [node name="Env" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -35, 0)
-light_color = Color(1, 0.96, 0.86, 1)
-light_energy = 0.72
+rotation_degrees = Vector3(-50, -40, 0)
+light_color = Color(1, 0.92, 0.76, 1)
+light_energy = 0.82
 shadow_enabled = true
-shadow_opacity = 0.6
+shadow_opacity = 0.68
 shadow_blur = 1.2
 directional_shadow_mode = 0
 directional_shadow_max_distance = 32.0
@@ -111,66 +123,92 @@ material_override = SubResource("ShaderMaterial_4")
 cast_shadow = 0
 
 [node name="Decor" type="Node3D" parent="."]
-script = ExtResource("7")
-plant_material = ExtResource("8")
-grass_material = ExtResource("9")
-hedge = ExtResource("10")
-grass = ExtResource("11")
-flowers = Array[Mesh]([ExtResource("12"), ExtResource("13"), ExtResource("14")])
-solids = Array[Mesh]([ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19")])
+script = ExtResource("8")
+plant_material = ExtResource("9")
+grass_material = ExtResource("10")
+backdrop = ExtResource("11")
+fence = ExtResource("12")
+lamp = ExtResource("13")
+barrels = Array[Mesh]([ExtResource("14"), ExtResource("15"), ExtResource("16")])
+hedge = ExtResource("17")
+grass = ExtResource("18")
+flowers = Array[Mesh]([ExtResource("19"), ExtResource("20"), ExtResource("21")])
+solids = Array[Mesh]([ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26")])
 
 [node name="Items" type="Node3D" parent="."]
-script = ExtResource("20")
+script = ExtResource("27")
 
 [node name="Wallet" type="Node" parent="."]
-script = ExtResource("21")
+script = ExtResource("28")
 
 [node name="Coins" type="Node" parent="."]
-script = ExtResource("22")
-coin = ExtResource("23")
+script = ExtResource("29")
+coin = ExtResource("30")
 
 [node name="Upgrades" type="Node" parent="."]
-script = ExtResource("25")
-available = Array[ExtResource("24")]([ExtResource("26"), ExtResource("27")])
+script = ExtResource("32")
+available = Array[ExtResource("31")]([ExtResource("33"), ExtResource("34")])
 
 [node name="Feedback" type="Node" parent="."]
-script = ExtResource("28")
-sounds = Dictionary[StringName, AudioStream]({&"chop": ExtResource("29"), &"fall": ExtResource("30"), &"pickup": ExtResource("31"), &"sell": ExtResource("32"), &"coin": ExtResource("33"), &"pay": ExtResource("34"), &"full": ExtResource("35"), &"build": ExtResource("36"), &"upgrade": ExtResource("37"), &"happy": ExtResource("38"), &"tap": ExtResource("39")})
+script = ExtResource("35")
+sounds = Dictionary[StringName, AudioStream]({&"chop": ExtResource("36"), &"fall": ExtResource("37"), &"pickup": ExtResource("38"), &"sell": ExtResource("39"), &"coin": ExtResource("40"), &"pay": ExtResource("41"), &"full": ExtResource("42"), &"build": ExtResource("43"), &"upgrade": ExtResource("44"), &"happy": ExtResource("45"), &"tap": ExtResource("46")})
 
-[node name="Shop" parent="." instance=ExtResource("40")]
+[node name="Shop" parent="." instance=ExtResource("47")]
 position = Vector3(0, 0, -0.6)
 
-[node name="SmithySite" parent="." instance=ExtResource("41")]
-position = Vector3(4.3, 0, -0.4)
+[node name="MoneyPile" type="Node3D" parent="."]
+position = Vector3(2.35, 0, -1.9)
+script = ExtResource("49")
+
+[node name="StallSite" parent="." instance=ExtResource("48")]
+position = Vector3(3.1, 0, 1.2)
+data = ExtResource("50")
+place = Vector3(-3.1, 0, -4.25)
+
+[node name="SellerSite" parent="." instance=ExtResource("48")]
+position = Vector3(3.1, 0, 1.2)
+data = ExtResource("51")
+place = Vector3(-3.1, 0, -4.55)
+
+[node name="FlowerSite" parent="." instance=ExtResource("48")]
+position = Vector3(-3.4, 0, 5.2)
+data = ExtResource("52")
+place = Vector3(0, 0, 3.1)
+keep_free = 3.0
+
+[node name="SmithySite" parent="." instance=ExtResource("48")]
+position = Vector3(5.9, 0, -0.6)
+data = ExtResource("53")
+keep_free = 2.2
 
 [node name="Customers" type="Node3D" parent="."]
 position = Vector3(-2.15, 0, -1.35)
-script = ExtResource("42")
-data = ExtResource("43")
-customer_scene = ExtResource("44")
-looks = Array[PackedScene]([ExtResource("45"), ExtResource("46"), ExtResource("47")])
+script = ExtResource("54")
+data = ExtResource("55")
+customer_scene = ExtResource("56")
+looks = Array[PackedScene]([ExtResource("57"), ExtResource("58"), ExtResource("59")])
 
-[node name="Player" parent="." instance=ExtResource("48")]
+[node name="Player" parent="." instance=ExtResource("60")]
 position = Vector3(0, 0, 2.7)
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 fov = 40.0
 far = 70.0
-script = ExtResource("49")
+script = ExtResource("61")
 target = NodePath("../Player")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="Joystick" type="Control" parent="UI"]
 mouse_filter = 2
-script = ExtResource("50")
+script = ExtResource("62")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Hud" parent="UI" instance=ExtResource("51")]
+[node name="Hud" parent="UI" instance=ExtResource("63")]
 
-[node name="UpgradePanel" parent="UI" instance=ExtResource("52")]
+[node name="UpgradePanel" parent="UI" instance=ExtResource("64")]
 
-[node name="Settings" parent="UI" instance=ExtResource("53")]
+[node name="Settings" parent="UI" instance=ExtResource("65")]
