@@ -13,8 +13,10 @@
 
 ## Aussehen (läuft gerade)
 - [x] Animierte Platzhalter-Figur mit Axt (KayKit, CC0)
-- [ ] Wald, Boden, Wasser und Wege
-- [ ] Licht, Farben, Stapel und Anzeige
+- [x] Garten mit Bäumen, Hecken, Blumen, Pflasterweg, Wasser und Verkaufsstand
+- [x] Licht und Farben
+- [ ] Anzeige und Menüs im gleichen Stil (mit Meilenstein 2)
+- Zielrichtung: hell, bunt, voller Pflanzen, wie die Sammel-und-Verkauf-Werbung, aber alles eigenständig
 
 ## Bewusst anders oder offen
 - Die gelbe Ablage ist nur ein Testhilfsmittel, damit man den Stapel leeren kann. Der Händler ersetzt sie in Meilenstein 2.

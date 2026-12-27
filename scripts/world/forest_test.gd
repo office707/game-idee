@@ -6,10 +6,14 @@ extends Node3D
 @export var island_radius: float = 13.0
 @export var tree_spacing: float = 2.9
 @export var layout_seed: int = 7
+## Middle line of the cobbled path, as x and z.
+@export var path: PackedVector2Array
 
 @onready var _player: Player = $Player
 @onready var _items: ItemFlow = $Items
 @onready var _pad: TestDropPad = $DropPad
+@onready var _ground: MeshInstance3D = $Ground
+@onready var _decor: GardenDecor = $Decor
 @onready var _hud: Hud = $UI/Hud
 
 
@@ -19,10 +23,16 @@ func _ready() -> void:
 	_player.backpack.changed.connect(_hud.show_stack)
 	_hud.show_stack(_player.backpack.count(), _player.backpack.capacity())
 	_build_border()
-	_place_trees()
+	var material: ShaderMaterial = _ground.material_override
+	material.set_shader_parameter(&"path", path)
+	material.set_shader_parameter(&"path_points", path.size())
+	var blocked: Array[Vector3] = _place_trees()
+	blocked.append(Vector3(_pad.position.x, _pad.position.z - 1.0, 2.6))
+	_decor.build(island_radius, blocked, _path_distance, layout_seed)
 
 
-func _place_trees() -> void:
+## Returns the taken places as x, z and radius.
+func _place_trees() -> Array[Vector3]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = layout_seed
 	var spots: Array[Vector3] = []
@@ -31,7 +41,7 @@ func _place_trees() -> void:
 			break
 		var angle: float = rng.randf() * TAU
 		var spot: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * sqrt(rng.randf()) * (island_radius - 1.8)
-		if spot.length() < 2.6 or spot.distance_to(_pad.position) < 3.6:
+		if spot.distance_to(_player.position) < 2.4 or spot.distance_to(_pad.position) < 4.2 or _path_distance(spot) < 1.7:
 			continue
 		if spots.any(func(other: Vector3) -> bool: return other.distance_to(spot) < tree_spacing):
 			continue
@@ -42,6 +52,18 @@ func _place_trees() -> void:
 		tree.scale = Vector3.ONE * rng.randf_range(0.9, 1.15)
 		add_child(tree)
 		tree.harvested.connect(_items.drop)
+	var taken: Array[Vector3] = []
+	for spot: Vector3 in spots:
+		taken.append(Vector3(spot.x, spot.z, 0.75))
+	return taken
+
+
+func _path_distance(at: Vector3) -> float:
+	var spot: Vector2 = Vector2(at.x, at.z)
+	var best: float = INF
+	for i: int in path.size() - 1:
+		best = minf(best, spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, path[i], path[i + 1])))
+	return best
 
 
 ## Invisible walls keep the player on the island.

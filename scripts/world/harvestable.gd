@@ -12,8 +12,11 @@ const WOBBLE_KICK: float = 3.2
 enum State { READY, FALLING, GONE, GROWING }
 
 @export var data: HarvestableData
+## One of these is shown, depending on where the object stands.
+@export var looks: Array[Mesh] = []
 
 @onready var _top: Node3D = $Top
+@onready var _model: MeshInstance3D = $Top/Model
 @onready var _chips: CPUParticles3D = $Chips
 @onready var _dust: CPUParticles3D = $Dust
 
@@ -28,6 +31,8 @@ var _fall_direction: Vector2
 func _ready() -> void:
 	add_to_group(GROUP)
 	_hits_left = data.hits
+	if not looks.is_empty():
+		_model.mesh = looks[absi(hash(position)) % looks.size()]
 	set_process(false)
 
 

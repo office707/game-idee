@@ -6,4 +6,4 @@
 
 Änderungen an der Figur („Rogue“): Kleidung von Grün auf Orange umgefärbt, Kopf und Augen vergrößert, Waffen, Umhang und unbenutzte Animationen entfernt, Textur auf 512 × 512 verkleinert.
 
-Alles andere sind einfache Godot-Grundkörper. `assets/icon.svg` und `assets/wood_icon.svg` sind selbst gezeichnet.
+Garten, Bäume, Holz und Verkaufsstand in `assets/models/garden/` sind selbst erzeugt mit `tools/make_models.py`. `assets/icon.svg` und `assets/wood_icon.svg` sind selbst gezeichnet.

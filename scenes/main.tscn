@@ -8,41 +8,51 @@
 [ext_resource type="Script" path="res://scripts/player/follow_camera.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/world/item_flow.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/thumb_joystick.gd" id="8"]
+[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="9"]
+[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="10"]
+[ext_resource type="Script" path="res://scripts/world/garden_decor.gd" id="11"]
+[ext_resource type="Material" path="res://assets/materials/painted.tres" id="12"]
+[ext_resource type="Material" path="res://assets/materials/painted_grass.tres" id="13"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/hedge.obj" id="14"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/grass.obj" id="15"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_red.obj" id="16"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_yellow.obj" id="17"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/tulips_white.obj" id="18"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_pink.obj" id="19"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_blue.obj" id="20"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/bush.obj" id="21"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/flowerbush_purple.obj" id="22"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/rock.obj" id="23"]
 
 [sub_resource type="Environment" id="Environment_0"]
 background_mode = 1
-background_color = Color(0.478, 0.808, 0.867, 1)
+background_color = Color(0.16, 0.62, 0.84, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.72, 0.8, 1, 1)
-ambient_light_energy = 0.42
+ambient_light_color = Color(0.86, 0.88, 1, 1)
+ambient_light_energy = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
-albedo_color = Color(0.494, 0.796, 0.353, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("9")
+shader_parameter__shore_radius = 13.6
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_2"]
-top_radius = 13.6
-bottom_radius = 13.6
-height = 0.6
-radial_segments = 48
-rings = 1
-material = SubResource("StandardMaterial3D_1")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
-albedo_color = Color(0.945, 0.843, 0.604, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
 top_radius = 14.6
-bottom_radius = 14.2
-height = 0.6
-radial_segments = 48
+bottom_radius = 14.9
+height = 0.8
+radial_segments = 72
 rings = 1
-material = SubResource("StandardMaterial3D_3")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_3"]
+size = Vector2(90, 90)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+shader = ExtResource("10")
+shader_parameter__shore_radius = 14.72
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 tree_scene = ExtResource("2")
+path = PackedVector2Array(-13.5, 5.5, -7, 4.2, -2.6, 1.6, 2.4, 1.4, 6.5, 4.2, 13.5, 3)
 
 [node name="Env" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0")
@@ -50,29 +60,42 @@ environment = SubResource("Environment_0")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -35, 0)
 light_color = Color(1, 0.96, 0.86, 1)
-light_energy = 0.62
+light_energy = 0.72
 shadow_enabled = true
-shadow_blur = 0.6
+shadow_opacity = 0.6
+shadow_blur = 1.2
 directional_shadow_mode = 0
 directional_shadow_max_distance = 32.0
 
-[node name="Grass" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.3, 0)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.4, 0)
 mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("ShaderMaterial_1")
+cast_shadow = 0
 
-[node name="Sand" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.42, 0)
-rotation_degrees = Vector3(0, 0, 0)
-mesh = SubResource("CylinderMesh_4")
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.3, 0)
+mesh = SubResource("PlaneMesh_3")
+material_override = SubResource("ShaderMaterial_4")
+cast_shadow = 0
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("11")
+plant_material = ExtResource("12")
+grass_material = ExtResource("13")
+hedge = ExtResource("14")
+grass = ExtResource("15")
+flowers = Array[Mesh]([ExtResource("16"), ExtResource("17"), ExtResource("18")])
+solids = Array[Mesh]([ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23")])
 
 [node name="Items" type="Node3D" parent="."]
 script = ExtResource("7")
 
 [node name="DropPad" parent="." instance=ExtResource("4")]
-position = Vector3(0, 0, 4.8)
+position = Vector3(0, 0, -0.6)
 
 [node name="Player" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0, 2.7)
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 fov = 40.0

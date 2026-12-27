@@ -1,49 +1,36 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_drop_pad.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/painted.tres" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/stall.obj" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/garden/crate.obj" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
 albedo_color = Color(1.000, 1.000, 1.000, 1)
 roughness = 0.9
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
-top_radius = 1.5
-bottom_radius = 1.5
+top_radius = 1.4
+bottom_radius = 1.4
 height = 0.04
-radial_segments = 32
+radial_segments = 40
 rings = 1
 material = SubResource("StandardMaterial3D_0")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
-albedo_color = Color(1.000, 0.831, 0.369, 1)
+albedo_color = Color(1.000, 0.812, 0.302, 1)
 roughness = 0.9
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_3"]
-top_radius = 1.36
-bottom_radius = 1.36
+top_radius = 1.27
+bottom_radius = 1.27
 height = 0.05
-radial_segments = 32
+radial_segments = 40
 rings = 1
 material = SubResource("StandardMaterial3D_2")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
-albedo_color = Color(0.788, 0.518, 0.286, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_5"]
-size = Vector3(1.7, 0.9, 1.1)
-material = SubResource("StandardMaterial3D_4")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
-albedo_color = Color(0.357, 0.227, 0.161, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_7"]
-size = Vector3(1.45, 0.06, 0.85)
-material = SubResource("StandardMaterial3D_6")
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
-size = Vector3(1.7, 0.9, 1.1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(2.95, 1.4, 1.0)
 
 [node name="DropPad" type="Node3D"]
 script = ExtResource("1")
@@ -58,27 +45,28 @@ position = Vector3(0, 0.025, 0)
 rotation_degrees = Vector3(0, 0, 0)
 mesh = SubResource("CylinderMesh_3")
 
+[node name="Stall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -2.35)
+mesh = ExtResource("3")
+material_override = ExtResource("2")
+
 [node name="Crate" type="Node3D" parent="."]
-position = Vector3(0, 0, -2.2)
+position = Vector3(0.55, 0.96, -2.25)
 
-[node name="Box" type="MeshInstance3D" parent="Crate"]
-position = Vector3(0, 0.45, 0)
-mesh = SubResource("BoxMesh_5")
-
-[node name="Hole" type="MeshInstance3D" parent="Crate"]
-position = Vector3(0, 0.88, 0)
-mesh = SubResource("BoxMesh_7")
+[node name="Model" type="MeshInstance3D" parent="Crate"]
+mesh = ExtResource("4")
+material_override = ExtResource("2")
 
 [node name="Body" type="StaticBody3D" parent="."]
-position = Vector3(0, 0.45, -2.2)
+position = Vector3(0, 0.7, -2.35)
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-shape = SubResource("BoxShape3D_8")
+shape = SubResource("BoxShape3D_4")
 
 [node name="Sign" type="Label3D" parent="."]
-position = Vector3(0, 1.75, -2.2)
-billboard = 1
-pixel_size = 0.008
+position = Vector3(0, 0.06, 0.05)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0062
 font_size = 56
 outline_size = 18
 outline_modulate = Color(0.35, 0.22, 0.12, 1)
