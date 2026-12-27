@@ -1,0 +1,63 @@
+name: Spiel bauen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-web-nothreads
+      - name: Godot laden
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          tmp=$(mktemp -d) && cd "$tmp"
+          curl -fsSLO "$base/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -fsSLO "$base/Godot_v${GODOT}_export_templates.tpz"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          sha512sum -c SHA512-SUMS.txt --ignore-missing
+          mkdir -p ~/godot
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip"
+          mv "Godot_v${GODOT}_linux.x86_64" ~/godot/godot
+          dir=~/.local/share/godot/export_templates/${GODOT/-/.}
+          mkdir -p "$dir"
+          unzip -jq "Godot_v${GODOT}_export_templates.tpz" 'templates/web_nothreads*' templates/version.txt -d "$dir"
+      - name: Prüfen und exportieren
+        run: PATH="$HOME/godot:$PATH" tests/check.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - uses: actions/deploy-pages@v5
+        id: deployment
