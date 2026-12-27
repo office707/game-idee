@@ -2,6 +2,9 @@ class_name ItemFlow
 extends Node3D
 ## Owns all item nodes: drops them on the ground, lets them fly and reuses them afterwards.
 
+## A collected item is on its way to the stack.
+signal picked_up
+
 const DROP_SECONDS: float = 0.4
 const PICKUP_SECONDS: float = 0.34
 ## Pause between two pickups, so items arrive one after another.
@@ -52,7 +55,7 @@ func drop(type: ResourceType, amount: int, at: Vector3) -> void:
 
 
 ## Moves a node in an arc to a possibly moving target, then calls done.
-func fly(node: Node3D, from: Vector3, target: Callable, arc: float, seconds: float, done: Callable) -> void:
+func fly(node: Node3D, from: Vector3, target: Callable, arc: float, seconds: float, done: Callable, delay: float = 0.0) -> void:
 	var flight: Flight = Flight.new()
 	flight.node = node
 	flight.from = from
@@ -60,8 +63,15 @@ func fly(node: Node3D, from: Vector3, target: Callable, arc: float, seconds: flo
 	flight.arc = arc
 	flight.seconds = seconds
 	flight.done = done
+	flight.time = -delay
+	node.visible = delay <= 0.0
 	node.global_position = from
 	_flights.append(flight)
+
+
+## Takes an item node from the pool.
+func spawn(type: ResourceType) -> Node3D:
+	return _acquire(type)
 
 
 func release(type: ResourceType, node: Node3D) -> void:
@@ -98,6 +108,9 @@ func _advance_flights(delta: float) -> void:
 	for i: int in range(_flights.size() - 1, -1, -1):
 		var flight: Flight = _flights[i]
 		flight.time += delta
+		if flight.time < 0.0:
+			continue
+		flight.node.show()
 		var t: float = minf(flight.time / flight.seconds, 1.0)
 		var goal: Vector3 = flight.target.call()
 		flight.node.global_position = flight.from.lerp(goal, t) + Vector3.UP * flight.arc * 4.0 * t * (1.0 - t)
@@ -123,5 +136,6 @@ func _pick_up_nearest() -> void:
 	_pickup_wait = PICKUP_GAP
 	var item: GroundItem = _ground[best]
 	_ground.remove_at(best)
+	picked_up.emit()
 	fly(item.node, item.node.global_position, _backpack.top_position, 1.6, PICKUP_SECONDS,
 		_backpack.receive.bind(item.type, item.node))

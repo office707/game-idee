@@ -6,8 +6,47 @@ msgstr ""
 msgid "RESOURCE_WOOD"
 msgstr "Holz"
 
+msgid "COINS"
+msgstr "Münzen"
+
 msgid "BACKPACK_FULL"
 msgstr "Voll!"
 
-msgid "TEST_DROP_PAD"
-msgstr "Ablage (Test)"
+msgid "SHOP_SELL"
+msgstr "VERKAUFEN"
+
+msgid "BUILDING_SMITHY"
+msgstr "SCHMIEDE"
+
+msgid "UPGRADE_TITLE"
+msgstr "Was willst du verbessern?"
+
+msgid "UPGRADE_SPEED"
+msgstr "Schneller laufen"
+
+msgid "UPGRADE_CAPACITY"
+msgstr "Mehr tragen"
+
+msgid "UPGRADE_MAX"
+msgstr "Fertig!"
+
+msgid "SETTINGS_SOUND_ON"
+msgstr "Ton: an"
+
+msgid "SETTINGS_SOUND_OFF"
+msgstr "Ton: aus"
+
+msgid "SETTINGS_VIBRATION_ON"
+msgstr "Vibration: an"
+
+msgid "SETTINGS_VIBRATION_OFF"
+msgstr "Vibration: aus"
+
+msgid "SETTINGS_RESTART"
+msgstr "Neu anfangen"
+
+msgid "SETTINGS_RESTART_SURE"
+msgstr "Wirklich alles löschen?"
+
+msgid "SETTINGS_CLOSE"
+msgstr "Zurück"

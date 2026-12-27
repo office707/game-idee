@@ -190,20 +190,20 @@ for name, low, high in (("red", "d92f45", "ff7d7d"), ("yellow", "f2a81d", "ffe25
         blob(m, (x, h + .05, z), .075, low, high, 1, (1, 1.25, 1), 0, .02)
     m.save("tulips_" + name)
 
-# Market stall: counter, posts and a striped awning. Front is +Z.
+# Market stall. The merchant stands between the counter and the striped awning. Front is +Z.
 m = Model()
-box(m, (0, .42, 0), (2.7, .84, .8), "f4ead8")
+box(m, (0, .42, .42), (2.7, .84, .6), "f4ead8")
 for x in np.linspace(-1.2, 1.2, 7):
-    box(m, (x, .42, .41), (.3, .7, .04), "ffffff" if round((x + 1.2) / .4) % 2 else "8fd0c4")
-box(m, (0, .9, .02), (2.95, .13, 1.0), "c07a41", "d9975a")
+    box(m, (x, .42, .73), (.3, .7, .04), "ffffff" if round((x + 1.2) / .4) % 2 else "8fd0c4")
+box(m, (0, .9, .42), (2.95, .13, .8), "c07a41", "d9975a")
 for x in (-1.3, 1.3):
-    for z in (-.38, .42):
-        tube(m, (x, .9 if z > 0 else 0, z), (x, 2.35, z), .055, .055, "f7f2e8", seg=8)
+    for z in (-.55, -1.45):
+        tube(m, (x, 0, z), (x, 2.6, z), .055, .055, "f7f2e8", seg=8)
 N = 8
 for i in range(N):
     col = "ff6b6b" if i % 2 else "fff6e6"
     x = -1.6 + 3.2 * (i + .5) / N; w = 3.2 / N
-    pts = [(.62 + .28, 2.2), (.35, 2.52), (-.55, 2.78)]
+    pts = [(-.3, 2.45), (-.75, 2.75), (-1.65, 2.95)]
     for (z0, y0), (z1, y1) in zip(pts, pts[1:]):
         v = np.array([(x - w / 2, y0, z0), (x + w / 2, y0, z0), (x + w / 2, y1, z1), (x - w / 2, y1, z1)])
         n = np.cross(v[1] - v[0], v[3] - v[0]); n /= np.linalg.norm(n)
@@ -211,16 +211,48 @@ for i in range(N):
         m.add(v, np.tile(n, (4, 1)), np.tile(rgb(col), (4, 1)), f)
         m.add(v - n * .02, np.tile(-n, (4, 1)), np.tile(rgb(col) * .75, (4, 1)), f[:, ::-1])
     an = np.linspace(np.pi, 2 * np.pi, 7)
-    v = np.array([(x, 2.2, .905)] + [(x + np.cos(a) * w / 2, 2.2 + np.sin(a) * .2, .91) for a in an])
+    v = np.array([(x, 2.45, -.295)] + [(x + np.cos(a) * w / 2, 2.45 + np.sin(a) * .2, -.29) for a in an])
     f = np.array([(0, k, k + 1) for k in range(1, 7)])
     m.add(v, np.tile([0, .3, .95], (8, 1)), np.tile(rgb(col) * .95, (8, 1)), np.concatenate([f, f[:, ::-1]]))
 for x, lo, hi in ((-1.05, "d64f8c", "ffb3d2"), (-.72, "f2a81d", "ffe25e")):
-    tube(m, (x, .96, .1), (x, 1.2, .1), .1, .15, "d9643a", "f08a55", 10)
+    tube(m, (x, .96, .42), (x, 1.2, .42), .1, .15, "d9643a", "f08a55", 10)
     for k in range(5):
-        a = k * 1.26; blob(m, (x + np.cos(a) * .1, 1.33 + .05 * (k % 2), .1 + np.sin(a) * .1), .1, lo, hi, 1, lump=.1, speckle=.04)
+        a = k * 1.26; blob(m, (x + np.cos(a) * .1, 1.33 + .05 * (k % 2), .42 + np.sin(a) * .1), .1, lo, hi, 1, lump=.1, speckle=.04)
 m.save("stall")
 
 m = Model()
 for s in (-1, 1):
     box(m, (0, .2, s * .33), (1.0, .4, .06), "c98449", "e0a368"); box(m, (s * .47, .2, 0), (.06, .4, .6), "c98449", "e0a368")
 box(m, (0, .05, 0), (.92, .08, .62), "7a4a2c"); m.save("crate")
+
+# Smithy: a small house with a blue roof, chimney, forge and anvil. Front is +Z.
+m = Model()
+box(m, (0, .1, -.1), (2.9, .2, 2.1), "a9a3a0", "c9c3bd")
+box(m, (0, 1.0, -.35), (2.4, 1.65, 1.35), "f3dfc0")
+for x in (-1.2, 1.2):
+    for z in (.33, -1.02):
+        box(m, (x, 1.0, z), (.18, 1.7, .18), "9a5f38")
+box(m, (0, 1.78, .34), (2.5, .16, .12), "9a5f38")
+box(m, (-.55, .72, .34), (.62, 1.1, .08), "7a4526"); box(m, (-.34, .72, .39), (.07, .07, .05), "ffd257")
+box(m, (.55, .78, .3), (.95, 1.0, .2), "8d8a92"); box(m, (.55, .7, .38), (.66, .66, .08), "4a2a26")
+blob(m, (.55, .52, .4), .24, "ff5a1f", "ffd84a", 1, (1.2, .8, .4), .12, .03)
+A, B, C = np.array([1.5, 1.72, .75]), np.array([1.5, 1.72, -1.45]), np.array([1.5, 2.75, -.35])
+for (a, b) in ((A, C), (C, B)):
+    for k in range(4):
+        p, q = a + (b - a) * k / 4, a + (b - a) * (k + 1) / 4
+        lift = np.array([0, .05, 0]); left = np.array([-3.0, 0, 0])
+        v = np.array([p + lift, q + lift * .2, q + lift * .2 + left, p + lift + left])
+        n = np.cross(v[1] - v[0], v[3] - v[0]); n /= np.linalg.norm(n)
+        col = rgb("3f7fd0" if k % 2 else "5a9be6")
+        m.add(v, np.tile(n, (4, 1)), np.tile(col, (4, 1)), np.array([(0, 1, 2), (0, 2, 3)]))
+        m.add(v, np.tile(-n, (4, 1)), np.tile(col * .6, (4, 1)), np.array([(0, 2, 1), (0, 3, 2)]))
+for x, s in ((1.21, 1), (-1.21, -1)):
+    v = np.array([(x, 1.72, .33), (x, 1.72, -1.03), (x, 2.68, -.35)])
+    m.add(v, np.tile([s, 0, 0], (3, 1)), np.tile(rgb("f3dfc0"), (3, 1)), np.array([(0, 1, 2), (0, 2, 1)]))
+box(m, (.8, 2.65, -.75), (.42, 1.2, .42), "a9a3a0"); box(m, (.8, 3.28, -.75), (.54, .14, .54), "87828a", "4a4650")
+tube(m, (1.15, .2, .85), (1.15, .5, .85), .2, .17, "8a5530", seg=10)
+box(m, (1.15, .6, .85), (.5, .2, .26), "6b7080", "9aa1b2"); box(m, (.82, .64, .85), (.22, .1, .16), "6b7080", "9aa1b2")
+m.save("smithy")
+
+m = Model(); tube(m, (0, 0, -.045), (0, 0, .045), .2, .2, "e59a12", seg=16, caps="ffcf3d")
+tube(m, (0, 0, -.055), (0, 0, .055), .12, .12, "e59a12", seg=12, caps="ffe680"); m.save("coin")

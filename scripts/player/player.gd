@@ -10,6 +10,8 @@ extends CharacterBody3D
 
 
 func _ready() -> void:
+	# Upgrades change these values, the file in data/ must stay untouched.
+	stats = stats.duplicate()
 	backpack.setup(stats)
 	harvester.setup(stats, backpack)
 	harvester.swing_started.connect(_visual.play_swing)

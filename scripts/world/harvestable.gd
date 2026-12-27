@@ -2,6 +2,8 @@ class_name Harvestable
 extends Node3D
 ## Can be hit, falls over, drops its resource and grows back. Used for trees.
 
+## A tool hit it. The last hit makes it fall.
+signal struck(felled: bool)
 signal harvested(type: ResourceType, amount: int, at: Vector3)
 
 const GROUP: StringName = &"harvestable"
@@ -48,6 +50,7 @@ func hit(from: Vector3) -> void:
 		away = Vector2.RIGHT
 	_chips.restart()
 	_hits_left -= 1
+	struck.emit(_hits_left <= 0)
 	if _hits_left <= 0:
 		_fall(away)
 		return

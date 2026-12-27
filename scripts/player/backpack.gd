@@ -71,6 +71,24 @@ func receive(type: ResourceType, node: Node3D) -> void:
 	changed.emit(count(), _stats.capacity)
 
 
+## Fills the stack at once, e.g. from a saved game.
+func restore(type: ResourceType, node: Node3D) -> void:
+	_reserved += 1
+	receive(type, node)
+
+
+## Tells listeners about a changed capacity.
+func refresh() -> void:
+	changed.emit(count(), _stats.capacity)
+
+
+func contents() -> Array[ResourceType]:
+	var types: Array[ResourceType] = []
+	for item: StackItem in _items:
+		types.append(item.type)
+	return types
+
+
 ## Removes and returns the topmost item, or null.
 func take_top() -> StackItem:
 	if _items.is_empty():

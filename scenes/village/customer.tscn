@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/customer.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/kaykit_adventurers/player.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/bubble.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/wood.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/heart.svg" id="5"]
+
+
+[node name="Customer" type="Node3D"]
+script = ExtResource("1")
+animation_source = ExtResource("2")
+
+[node name="Bubble" type="Node3D" parent="."]
+position = Vector3(0, 2.95, 0)
+
+[node name="Back" type="Sprite3D" parent="Bubble"]
+billboard = 1
+no_depth_test = true
+shaded = false
+texture = ExtResource("3")
+pixel_size = 0.0052
+offset = Vector2(0, 0)
+render_priority = 4
+
+[node name="Icon" type="Sprite3D" parent="Bubble"]
+billboard = 1
+no_depth_test = true
+shaded = false
+texture = ExtResource("4")
+pixel_size = 0.0052
+offset = Vector2(-48, 14)
+render_priority = 5
+
+[node name="Heart" type="Sprite3D" parent="Bubble"]
+billboard = 1
+no_depth_test = true
+shaded = false
+texture = ExtResource("5")
+pixel_size = 0.0058
+offset = Vector2(0, 12)
+render_priority = 5
+
+[node name="Count" type="Label3D" parent="Bubble"]
+billboard = 1
+no_depth_test = true
+pixel_size = 0.0052
+font_size = 100
+outline_size = 0
+offset = Vector2(56, 14)
+render_priority = 6
+modulate = Color(0.25, 0.2, 0.18, 1)
+text = "3"

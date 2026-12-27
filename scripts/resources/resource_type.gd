@@ -7,3 +7,5 @@ extends Resource
 ## Shown on the ground, in flight and on the stack. Its long side points along X.
 @export var item_scene: PackedScene
 @export var stack_height: float = 0.3
+## Coins the merchant pays for one piece.
+@export var price: int = 1
